@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import axios from "axios"
+import type { Item } from "../types/Item";
 
-function ItemList({refresh}){
-    const [items, setItems] = useState([]);
+export interface IItemListProps {
+    refresh: number
+
+}
+
+function ItemList({refresh}: Readonly<IItemListProps>){
+    const [items, setItems] = useState<Item[]>([]);
 
     useEffect(()=>{
         axios
-        .get("http://localhost:8081/api/items")
+        .get(`${import.meta.env.VITE_API_BASE_URL}/api/items`)
         .then((response)=>{
             console.log(response);
             console.log(response.data)
