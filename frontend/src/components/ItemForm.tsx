@@ -1,20 +1,26 @@
 import axios from "axios";
 import { useState } from "react";
 
-function ItemForm ({onSuccess}){
+export interface IItemFormProps {
+    onSuccess: () => void;
+}
+
+function ItemForm ({onSuccess}: Readonly<IItemFormProps>){
     const [itemName, setItemName] = useState('');
 
-    const handleChange = (event: React.ChangeEvent<HTMLFormElement>) => {
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setItemName(event.target.value);
         
     }
 
-    const handleSubmit = (event: React.ChangeEvent<SubmitEvent>) => {
+    const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const action: string = event.nativeEvent.submitter.value;
-        if (action == "Add Item"){
+        if (!event.nativeEvent.submitter) return;
+        const action: string = (event.nativeEvent.submitter as HTMLButtonElement).value;
+        
+        if (action === "Add Item"){
          axios
-        .post("http://localhost:8081/api/items", {"name":itemName})
+        .post(`${import.meta.env.VITE_API_BASE_URL}/api/items`, {"name":itemName})
         .then((response)=>{
             console.log(response);
         }).then(() => {onSuccess(); setItemName("");})
@@ -22,15 +28,17 @@ function ItemForm ({onSuccess}){
             console.error(err);
         })
         } 
-
-        if (action == "Delete Item"){
-            axios.delete("http://localhost:8081/api/items/search/deleteByName", {params: { name: itemName }})
+        else if (action === "Delete Item"){
+            axios.delete(`${import.meta.env.VITE_API_BASE_URL}/api/items/search/deleteByName`, {params: { name: itemName }})
             .then((response)=>{
                 console.log(response);
             }).then(() => {onSuccess(); setItemName("");})
             .catch((err)=>{
                 console.error(err);
             })
+        }
+        else{
+            console.log("??")
         }
     }
        
